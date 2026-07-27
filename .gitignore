@@ -1,3 +1,5 @@
 .venv
 __pycache__
 database.db
+config.bat
+node_modules

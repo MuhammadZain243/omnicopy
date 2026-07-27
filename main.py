@@ -1,6 +1,11 @@
+import utils.net
+import utils.clients
+import utils.http_session
+import utils.transport
+import utils.session
 from datetime import datetime, timezone
 from annotated_types import T
-from fastapi import Depends, FastAPI, HTTPException 
+from fastapi import Depends, FastAPI, HTTPException, Query 
 from typing import Annotated, Generic, TypeVar
 
 from fastapi.concurrency import asynccontextmanager
@@ -63,8 +68,9 @@ class Response(BaseModel, Generic[T]):
     data: T
 
 @app.get("/campaigns", response_model=Response[list[Campaign]])
-async def get_campaigns(session: SessionDep):
-    campaigns = session.exec(select(Campaign)).all()
+async def get_campaigns(session: SessionDep, page: int = Query(default=1, ge=1), page_size: int = Query(default=10, ge=1)):
+    offset = (page - 1) * page_size
+    campaigns = session.exec(select(Campaign).order_by(Campaign.campaign_id).offset(offset).limit(page_size)).all()
     return {"data": campaigns}
 
 @app.get("/campaigns/{campaign_id}", response_model=Response[Campaign])
